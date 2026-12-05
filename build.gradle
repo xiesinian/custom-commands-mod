@@ -1,0 +1,46 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+base {
+    archivesName = "custom-commands"
+}
+
+loom {
+    mods {
+        "customcommands" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+def java21Versions = ["1.20.5", "1.20.6"]
+def targetJava = java21Versions.contains(project.minecraft_version) ? 21 : 17
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-command-api-v2:${project.fabric_command_api_version}"
+}
+
+processResources {
+    def modVersion = version
+    def mcVersion = project.minecraft_version
+    inputs.property "version", modVersion
+    inputs.property "minecraft", mcVersion
+    filesMatching("fabric.mod.json") {
+        expand "version": modVersion, "minecraft": mcVersion
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = targetJava
+    options.encoding = "UTF-8"
+}
+
+java {
+    withSourcesJar()
+    sourceCompatibility = JavaVersion.toVersion(targetJava)
+    targetCompatibility = JavaVersion.toVersion(targetJava)
+}

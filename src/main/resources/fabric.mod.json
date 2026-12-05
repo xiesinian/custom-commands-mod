@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "customcommands",
+  "version": "${version}",
+  "name": "Custom Commands",
+  "description": "允许管理员创建全服共享的自定义命令，支持参数占位符、权限设置和持久化保存。",
+  "authors": [
+    "Custom Commands contributors"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.customcommands.CustomCommandsMod"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~${minecraft}",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
