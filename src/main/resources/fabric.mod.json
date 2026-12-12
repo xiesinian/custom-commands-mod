@@ -3,7 +3,7 @@
   "id": "customcommands",
   "version": "${version}",
   "name": "Custom Commands",
-  "description": "允许管理员创建全服共享的自定义命令，支持参数占位符、权限设置和持久化保存。",
+  "description": "允许管理员创建全服共享的自定义命令（支持中文名称），支持口语化执行、参数占位符、权限设置、冷却和持久化保存。",
   "authors": [
     "Custom Commands contributors"
   ],

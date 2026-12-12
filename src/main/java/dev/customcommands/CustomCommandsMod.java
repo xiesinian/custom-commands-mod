@@ -15,20 +15,25 @@ public final class CustomCommandsMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        Path configPath = FabricLoader.getInstance().getConfigDir().resolve("customcommands.json");
+        Path configDir = FabricLoader.getInstance().getConfigDir();
         CustomCommandStore store;
         try {
-            store = CustomCommandStore.load(configPath);
+            store = CustomCommandStore.load(configDir.resolve("customcommands.json"));
         } catch (IOException e) {
-            throw new IllegalStateException("无法读取自定义命令配置: " + configPath, e);
+            throw new IllegalStateException("无法读取自定义命令配置: " + configDir.resolve("customcommands.json"), e);
         }
 
-        CustomCommandManager manager = new CustomCommandManager(store);
+        NaturalConfig naturalConfig = NaturalConfig.load(configDir.resolve("customcommands-natural.json"));
+
+        CustomCommandManager manager = new CustomCommandManager(store, naturalConfig);
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
             manager.registerManagementCommand(dispatcher);
             manager.registerCustomCommands(dispatcher);
         });
 
-        LOGGER.info("已加载 {} 个自定义命令", store.size());
+        NaturalChatListener.register(naturalConfig);
+
+        LOGGER.info("已加载 {} 个自定义命令；口语化命令 {}", store.size(),
+                naturalConfig.enabled() ? "已启用" : "未启用（/customcommand natural enable 开启）");
     }
 }

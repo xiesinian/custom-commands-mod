@@ -4,14 +4,16 @@
 
 你可以在游戏里用 `/customcommand` 直接造新命令，造好后全服玩家都能用，重启也不丢失。
 
+1.2 起支持**中文命令名**和**口语化执行**：在聊天框输入 `!给我10个钻石`、`!召唤1只末影龙` 就能直接生效。
+
 ## 支持的版本
 
 | Minecraft | 下载文件 | Java |
 |---|---|---|
-| 1.20.1 | `dist/custom-commands-1.1.0-mc1.20.1.jar` | 17+ |
-| 1.20.2 | `dist/custom-commands-1.1.0-mc1.20.2.jar` | 17+ |
-| 1.20.4 | `dist/custom-commands-1.1.0-mc1.20.4.jar` | 17+ |
-| 1.20.6 | `dist/custom-commands-1.1.0-mc1.20.6.jar` | 21+ |
+| 1.20.1 | `dist/custom-commands-1.2.0-mc1.20.1.jar` | 17+ |
+| 1.20.2 | `dist/custom-commands-1.2.0-mc1.20.2.jar` | 17+ |
+| 1.20.4 | `dist/custom-commands-1.2.0-mc1.20.4.jar` | 17+ |
+| 1.20.6 | `dist/custom-commands-1.2.0-mc1.20.6.jar` | 21+ |
 
 每个版本是独立构建的 jar，不能混用。
 
@@ -38,12 +40,80 @@
 /customcommand import <文件名>             从 config 目录导入
 /customcommand list                        列出全部命令
 /customcommand info <名称>                 查看详情
+/customcommand natural ...                 口语化命令开关 / 前缀 / 权限
 /customcommand help                        显示帮助
 ```
 
-名称限制：1-32 位，只能用**小写字母、数字、下划线和连字符**。
+名称限制：1-32 位，可用**中文、字母、数字、下划线和连字符**。
 
 新建的命令默认**权限 0**（所有人可用），但命令内部以**权限等级 2** 执行，所以普通玩家也能使用管理员预先定义好的传送、给予类命令。
+
+## 中文命令
+
+命令名支持中文，直接创建即可：
+
+```text
+/customcommand create 钻石 give {player} diamond
+```
+
+之后输入 `/钻石` 就会获得钻石。中文名称同样支持重命名、冷却、权限、禁用等所有管理功能。
+
+## 口语化执行
+
+1.2 起可以用中文口语直接触发原版命令，需要先由 OP 开启：
+
+```text
+/customcommand natural enable
+```
+
+然后在聊天框输入（默认前缀 `!`）：
+
+```text
+!给我10个钻石          →  give @s diamond 10
+!给我一组钻石块        →  give @s diamond_block 64
+!召唤1只末影龙         →  summon ender_dragon ~ ~ ~
+!召唤三只僵尸          →  召唤 3 只僵尸
+!设置时间白天          →  time set day
+!下雨                 →  weather rain
+!晴天                 →  weather clear
+!我要创造             →  gamemode creative @s
+!清空背包             →  clear @s
+!传送到 0 64 0        →  tp @s 0 64 0
+!杀死所有苦力怕        →  kill @e[type=creeper]
+!给我隐身             →  effect give @s invisibility 60 0 true
+!难度困难             →  difficulty hard
+```
+
+口语命令默认**仅 OP（权限等级 2）可用**，匹配前缀的消息不会广播到公屏。
+
+### 管理口语化命令
+
+```text
+/customcommand natural enable          开启
+/customcommand natural disable         关闭
+/customcommand natural status          查看状态
+/customcommand natural prefix <字符>    设置前缀（设为空即纯口语模式）
+/customcommand natural permission <0-4>  设置使用所需权限
+```
+
+### 支持的动作
+
+| 口语关键词 | 原版命令 | 示例 |
+|---|---|---|
+| 给 / 给予 / 我要 / 来点 | `give` | 给我10个钻石、给我一组苹果 |
+| 召唤 / 生成 / 刷 | `summon` | 召唤1只末影龙、刷三只僵尸 |
+| 传送 / 传送到 | `tp` | 传送到 0 64 0 |
+| 清空 | `clear` | 清空背包 |
+| 杀死 / 干掉 | `kill` | 杀死所有僵尸 |
+| 时间 | `time set` | 设置时间白天、时间1000 |
+| 下雨 / 晴天 / 雷暴 | `weather` | 下雨、晴天 |
+| 创造 / 生存 / 冒险 / 旁观 | `gamemode` | 我要创造 |
+| 和平 / 简单 / 普通 / 困难 | `difficulty` | 难度困难 |
+| 隐身 / 加速 / 治疗 / 效果 | `effect` | 给我隐身、加速10秒 |
+
+数量支持阿拉伯数字和中文数字（一、二、三……十、二十、一百零八），量词（个/只/颗/组等）会自动忽略；`一组`=64、`半组`=32。
+
+> 纯口语模式（`natural prefix ""`）会让所有聊天都尝试解析，匹配成功才执行并取消广播，匹配失败当正常聊天——误触风险较高，按需开启。
 
 ## 参数占位符
 
@@ -97,18 +167,33 @@
 - `permission 0`：所有人可用；`1` 起需要对应 OP 等级。
 - `cooldown N`：同一玩家 N 秒内只能触发一次；控制台和命令方块不受限制。
 - `disable` 只是临时关闭，配置仍然保留，随时 `enable` 恢复。
+- 口语化命令的使用权限单独由 `/customcommand natural permission` 控制，默认 2。
 
 ## 配置文件
 
-所有命令保存在：
+自定义命令保存在：
 
 ```text
 config/customcommands.json
 ```
 
-- 修改后**立即生效**，无需 `/reload` 或重启
-- 备份这个文件即可备份全部自定义命令
-- 升级到 1.1.0 时旧配置会自动兼容，缺失字段自动补默认值
+口语化功能的配置保存在：
+
+```text
+config/customcommands-natural.json
+```
+
+```json
+{
+  "enabled": false,
+  "prefix": "!",
+  "permission": 2
+}
+```
+
+- 修改命令配置后**立即生效**，无需 `/reload` 或重启
+- 备份 `customcommands.json` 即可备份全部自定义命令
+- 旧版本配置会自动兼容，缺失字段自动补默认值
 
 导出/导入用于分享或换服迁移：
 
@@ -133,16 +218,17 @@ config/customcommands.json
 ```properties
 minecraft_version=1.20.6
 fabric_command_api_version=2.2.24+80f8cf51b0
+fabric_message_api_version=6.0.11+a7dc0e41b0
 ```
 
-各版本对应的命令模块版本：
+各版本对应的模块版本：
 
-| Minecraft | `fabric_command_api_version` |
-|---|---|
-| 1.20.1 | `2.2.14+1802ada577` |
-| 1.20.2 | `2.2.16+b1792f7da0` |
-| 1.20.4 | `2.2.21+78d798af4f` |
-| 1.20.6 | `2.2.24+80f8cf51b0` |
+| Minecraft | `fabric_command_api_version` | `fabric_message_api_version` |
+|---|---|---|
+| 1.20.1 | `2.2.14+1802ada577` | `5.1.10+1802ada577` |
+| 1.20.2 | `2.2.16+b1792f7da0` | `6.0.2+e3d2bf3fa0` |
+| 1.20.4 | `2.2.21+78d798af4f` | `6.0.6+78d798af4f` |
+| 1.20.6 | `2.2.24+80f8cf51b0` | `6.0.11+a7dc0e41b0` |
 
 ## 许可证
 

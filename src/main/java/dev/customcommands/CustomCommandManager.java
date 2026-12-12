@@ -26,14 +26,14 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 public final class CustomCommandManager {
-    private static final Pattern COMMAND_NAME = Pattern.compile("[a-z0-9_-]{1,32}");
+    private static final Pattern COMMAND_NAME = Pattern.compile("[\\p{L}\\p{N}_-]{1,32}");
     private static final int MANAGE_PERMISSION = 2;
     private static final int EXECUTION_PERMISSION = 2;
     private static final int MAX_CHAIN_DEPTH = 8;
     private static final String EXPORT_FILE = "customcommands-export.json";
     private static final Component HELP = Component.literal("""
-            §6Custom Commands 1.1 使用帮助
-            §e/customcommand create <名称> <命令> §7- 创建命令
+            §6Custom Commands 1.2 使用帮助
+            §e/customcommand create <名称> <命令> §7- 创建命令（名称支持中文）
             §e/customcommand edit <名称> <命令> §7- 修改命令内容
             §e/customcommand delete <名称> §7- 删除命令
             §e/customcommand rename <旧名称> <新名称> §7- 重命名
@@ -44,18 +44,24 @@ public final class CustomCommandManager {
             §e/customcommand import <文件名> §7- 导入命令
             §e/customcommand list §7- 列出命令
             §e/customcommand info <名称> §7- 查看命令详情
-            §7名称限 32 位小写字母、数字、下划线和连字符。
+            §e/customcommand natural ... §7- 口语化命令开关 / 前缀 / 权限
+            §7名称可用 1-32 位中文、字母、数字、下划线和连字符。
             §7多条命令用分号 ; 串联，会按顺序依次执行。
+            §7口语化：聊天输入 !给我钻石 / !召唤末影龙 / !设置时间白天。
             §7占位符：{args} 全部参数，{0}/{1} 单个参数，{player} 玩家名，
             §7{uuid} UUID，{x}/{y}/{z} 坐标，{dimension} 维度，{argcount} 参数数。
             §7示例：/customcommand create kit give {player} bread;say 已发放""");
 
+    private static final String NAME_RULE = "1-32 位中文、字母、数字、下划线和连字符";
+
     private final CustomCommandStore store;
+    private final NaturalConfig naturalConfig;
     private final ThreadLocal<Integer> commandDepth = ThreadLocal.withInitial(() -> 0);
     private final Map<String, Long> cooldowns = new HashMap<>();
 
-    public CustomCommandManager(CustomCommandStore store) {
+    public CustomCommandManager(CustomCommandStore store, NaturalConfig naturalConfig) {
         this.store = store;
+        this.naturalConfig = naturalConfig;
     }
 
     public void registerManagementCommand(CommandDispatcher<CommandSourceStack> dispatcher) {
@@ -112,6 +118,21 @@ public final class CustomCommandManager {
         root.then(Commands.literal("list").executes(this::listCommands));
         root.then(Commands.literal("info")
                 .then(existingNameArgument().executes(this::showInfo)));
+
+        LiteralArgumentBuilder<CommandSourceStack> natural = Commands.literal("natural")
+                .requires(source -> source.hasPermission(MANAGE_PERMISSION))
+                .executes(this::naturalStatus);
+        natural.then(Commands.literal("enable").executes(this::naturalEnable));
+        natural.then(Commands.literal("disable").executes(this::naturalDisable));
+        natural.then(Commands.literal("status").executes(this::naturalStatus));
+        natural.then(Commands.literal("prefix")
+                .then(Commands.argument("prefix", StringArgumentType.greedyString())
+                        .executes(this::setNaturalPrefix)));
+        natural.then(Commands.literal("permission")
+                .then(Commands.argument("level", IntegerArgumentType.integer(0, 4))
+                        .executes(this::setNaturalPermission)));
+        root.then(natural);
+
         dispatcher.register(root);
     }
 
@@ -132,7 +153,7 @@ public final class CustomCommandManager {
         String command = normalizeCommand(StringArgumentType.getString(context, "command"));
 
         if (!COMMAND_NAME.matcher(name).matches()) {
-            source.sendFailure(Component.literal("命令名称无效：只能使用 1-32 位小写字母、数字、下划线和连字符"));
+            source.sendFailure(Component.literal("命令名称无效：只能使用 " + NAME_RULE));
             return 0;
         }
         if (command.isEmpty()) {
@@ -215,7 +236,7 @@ public final class CustomCommandManager {
             return unknownCommand(source, oldName);
         }
         if (!COMMAND_NAME.matcher(newName).matches()) {
-            source.sendFailure(Component.literal("新名称无效：只能使用 1-32 位小写字母、数字、下划线和连字符"));
+            source.sendFailure(Component.literal("新名称无效：只能使用 " + NAME_RULE));
             return 0;
         }
         if (store.get(newName) != null) {
@@ -549,5 +570,58 @@ public final class CustomCommandManager {
     private static String normalizeCommand(String command) {
         String normalized = command.trim();
         return normalized.startsWith("/") ? normalized.substring(1).trim() : normalized;
+    }
+
+    private int naturalEnable(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        naturalConfig.setEnabled(true);
+        return saveNatural(source, "已启用口语化命令");
+    }
+
+    private int naturalDisable(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        naturalConfig.setEnabled(false);
+        return saveNatural(source, "已关闭口语化命令");
+    }
+
+    private int naturalStatus(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String prefixDisplay = naturalConfig.prefix().isEmpty()
+                ? "（空 = 纯口语模式）" : naturalConfig.prefix();
+        source.sendSuccess(() -> Component.literal(String.format(
+                "口语化命令：%s；前缀：%s；所需权限：%d",
+                naturalConfig.enabled() ? "启用" : "关闭",
+                prefixDisplay,
+                naturalConfig.permission())), false);
+        return 1;
+    }
+
+    private int setNaturalPrefix(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        String prefix = StringArgumentType.getString(context, "prefix");
+        naturalConfig.setPrefix(prefix);
+        String message = prefix.isEmpty()
+                ? "前缀已清空，进入纯口语模式（所有聊天都会尝试解析，请注意误触）"
+                : "口语命令前缀已设为：" + prefix;
+        return saveNatural(source, message);
+    }
+
+    private int setNaturalPermission(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        int level = IntegerArgumentType.getInteger(context, "level");
+        naturalConfig.setPermission(level);
+        return saveNatural(source, "口语命令所需权限已设为 " + level);
+    }
+
+    private int saveNatural(CommandSourceStack source, String message) {
+        try {
+            naturalConfig.save();
+        } catch (IOException e) {
+            source.sendFailure(Component.literal("保存口语配置失败：" + e.getMessage()));
+            CustomCommandsMod.LOGGER.error("保存口语配置失败", e);
+            return 0;
+        }
+        source.sendSuccess(() -> Component.literal(message), true);
+        return 1;
     }
 }
