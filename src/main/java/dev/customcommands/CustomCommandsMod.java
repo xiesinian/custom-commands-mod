@@ -27,6 +27,7 @@ public final class CustomCommandsMod implements ModInitializer {
 
         CustomCommandManager manager = new CustomCommandManager(store, naturalConfig);
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
+            ChineseVanillaCommands.register(dispatcher);
             manager.registerManagementCommand(dispatcher);
             manager.registerCustomCommands(dispatcher);
         });

@@ -23,10 +23,10 @@ Since 1.2 you can also **name commands in Chinese** and run **natural-language c
 
 | Minecraft | File | Java |
 |---|---|---|
-| 1.20.1 | custom-commands-1.2.0-mc1.20.1.jar | 17+ |
-| 1.20.2 | custom-commands-1.2.0-mc1.20.2.jar | 17+ |
-| 1.20.4 | custom-commands-1.2.0-mc1.20.4.jar | 17+ |
-| 1.20.6 | custom-commands-1.2.0-mc1.20.6.jar | 21+ |
+| 1.20.1 | custom-commands-1.3.0-mc1.20.1.jar | 17+ |
+| 1.20.2 | custom-commands-1.3.0-mc1.20.2.jar | 17+ |
+| 1.20.4 | custom-commands-1.3.0-mc1.20.4.jar | 17+ |
+| 1.20.6 | custom-commands-1.3.0-mc1.20.6.jar | 21+ |
 
 Each build targets exactly one Minecraft version and cannot be mixed.
 
@@ -68,6 +68,28 @@ New commands default to permission level 0 (available to everyone), but they exe
 ```
 
 Then `/钻石` gives you a diamond. Chinese names support rename, cooldown, permission and disable like any other command.
+
+## Built-in Chinese vanilla commands
+
+Since 1.3 the mod ships a set of **ready-to-use Chinese commands** — no configuration, no `/customcommand create` needed. They are translated into the matching vanilla command automatically and use the vanilla permission level (OP 2).
+
+| Chinese command | Vanilla equivalent | Example |
+|---|---|---|
+| `/给 <target> <item> [count]` | `give` | `/给 @s 钻石 10` |
+| `/召唤 <entity> [count]` | `summon` | `/召唤 末影龙` |
+| `/传送 <x> <y> <z>` | `tp` | `/传送 0 64 0` |
+| `/时间 <value>` | `time set` | `/时间 白天` |
+| `/天气 <value>` | `weather` | `/天气 下雨` |
+| `/游戏模式 <mode> [target]` | `gamemode` | `/游戏模式 创造` |
+| `/杀死 <entity>` | `kill` | `/杀死 僵尸` |
+| `/清空 [target]` | `clear` | `/清空` |
+| `/难度 <value>` | `difficulty` | `/难度 困难` |
+| `/效果 <target> <effect> <seconds> [level]` | `effect give` | `/效果 @s 隐身 60` |
+| `/附魔 <target> <enchantment> <level>` | `enchant` | `/附魔 @s 锋利 5` |
+| `/经验 <amount> [target]` | `xp add` | `/经验 100` |
+| `/种子` | `seed` | `/种子` |
+
+Items, entities, effects and enchantments accept Chinese names (2000+ entries) or plain English ids.
 
 ## Natural-language commands
 
@@ -256,10 +278,10 @@ MIT
 
 | Minecraft | 文件 | Java |
 |---|---|---|
-| 1.20.1 | custom-commands-1.2.0-mc1.20.1.jar | 17+ |
-| 1.20.2 | custom-commands-1.2.0-mc1.20.2.jar | 17+ |
-| 1.20.4 | custom-commands-1.2.0-mc1.20.4.jar | 17+ |
-| 1.20.6 | custom-commands-1.2.0-mc1.20.6.jar | 21+ |
+| 1.20.1 | custom-commands-1.3.0-mc1.20.1.jar | 17+ |
+| 1.20.2 | custom-commands-1.3.0-mc1.20.2.jar | 17+ |
+| 1.20.4 | custom-commands-1.3.0-mc1.20.4.jar | 17+ |
+| 1.20.6 | custom-commands-1.3.0-mc1.20.6.jar | 21+ |
 
 每个版本是独立构建的 jar，不能混用。
 
@@ -303,6 +325,28 @@ MIT
 ```
 
 之后输入 `/钻石` 就会获得钻石。中文名称同样支持重命名、冷却、权限、禁用等所有管理功能。
+
+## 中文原版命令（开箱即用）
+
+1.3 起内置一批中文命令，**无需配置、无需 `/customcommand` 创建**，会自动翻译成对应原版命令，权限与原版一致（OP 2 级）。
+
+| 中文命令 | 对应原版命令 | 示例 |
+|---|---|---|
+| `/给 <目标> <物品> [数量]` | `give` | `/给 @s 钻石 10` |
+| `/召唤 <生物> [数量]` | `summon` | `/召唤 末影龙` |
+| `/传送 <x> <y> <z>` | `tp` | `/传送 0 64 0` |
+| `/时间 <值>` | `time set` | `/时间 白天` |
+| `/天气 <值>` | `weather` | `/天气 下雨` |
+| `/游戏模式 <模式> [目标]` | `gamemode` | `/游戏模式 创造` |
+| `/杀死 <生物>` | `kill` | `/杀死 僵尸` |
+| `/清空 [目标]` | `clear` | `/清空` |
+| `/难度 <值>` | `difficulty` | `/难度 困难` |
+| `/效果 <目标> <效果> <秒> [等级]` | `effect give` | `/效果 @s 隐身 60` |
+| `/附魔 <目标> <附魔> <等级>` | `enchant` | `/附魔 @s 锋利 5` |
+| `/经验 <数量> [目标]` | `xp add` | `/经验 100` |
+| `/种子` | `seed` | `/种子` |
+
+物品、生物、效果、附魔支持中文名（2000+ 词条）或英文 id。
 
 ## 口语化执行
 

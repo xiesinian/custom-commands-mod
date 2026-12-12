@@ -367,4 +367,46 @@ public final class NaturalLanguageParser {
         int total = section + num;
         return (hasDigit || total > 0) ? total : -1;
     }
+
+    // ---- 供中文原版命令使用的查表方法（查不到时原样返回，兼容英文 id） ----
+
+    public static String timeValueOrRaw(String value) {
+        String mapped = TIME_VALUES.get(value);
+        return mapped != null ? mapped : value;
+    }
+
+    public static String weatherValueOrRaw(String value) {
+        String mapped = WEATHER_VALUES.get(value);
+        return mapped != null ? mapped : value;
+    }
+
+    public static String gamemodeValueOrRaw(String value) {
+        String mapped = GAMEMODE_VALUES.get(value);
+        return mapped != null ? mapped : value;
+    }
+
+    public static String difficultyValueOrRaw(String value) {
+        String mapped = DIFFICULTY_VALUES.get(value);
+        return mapped != null ? mapped : value;
+    }
+
+    public static String itemIdOrRaw(String value) {
+        String id = ChineseDictionary.lookupItem(value);
+        return id != null ? id : value;
+    }
+
+    public static String entityIdOrRaw(String value) {
+        String id = ChineseDictionary.lookupEntity(value);
+        return id != null ? id : value;
+    }
+
+    public static String effectIdOrRaw(String value) {
+        String id = ChineseDictionary.lookupEffect(value);
+        return id != null ? id : value;
+    }
+
+    public static String enchantmentIdOrRaw(String value) {
+        String id = ChineseDictionary.lookupEnchantment(value);
+        return id != null ? id : value;
+    }
 }
